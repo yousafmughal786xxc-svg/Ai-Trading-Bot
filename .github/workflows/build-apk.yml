@@ -16,22 +16,29 @@ jobs:
         with: {distribution: temurin, java-version: 17}
       - name: Prepare web files
         run: |
-          ls -la
           mkdir -p www
           cp index.html analyze.js logo.png www/
       - run: npm install
       - run: npx cap add android
       - name: App icon
+        continue-on-error: true
         run: |
-          IM=$(command -v magick || command -v convert)
-          R=android/app/src/main/res
-          rm -rf $R/mipmap-anydpi-v26
-          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
-            n=${d%%:*}; s=${d##*:}
-            $IM logo.png -resize ${s}x${s} $R/mipmap-$n/ic_launcher.png
-            cp $R/mipmap-$n/ic_launcher.png $R/mipmap-$n/ic_launcher_round.png
-            cp $R/mipmap-$n/ic_launcher.png $R/mipmap-$n/ic_launcher_foreground.png
-          done
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-pil
+          python3 - <<'PY'
+          import os, glob
+          from PIL import Image
+          R = 'android/app/src/main/res'
+          for f in glob.glob(R + '/mipmap-anydpi-v26/*'):
+              os.remove(f)
+          im = Image.open('logo.png').convert('RGBA')
+          for n, s in {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}.items():
+              d = R + '/mipmap-' + n
+              os.makedirs(d, exist_ok=True)
+              for name in ('ic_launcher', 'ic_launcher_round', 'ic_launcher_foreground'):
+                  im.resize((s, s), Image.LANCZOS).save(d + '/' + name + '.png')
+          print('icons done')
+          PY
       - run: npx cap sync android
       - run: chmod +x gradlew && ./gradlew assembleDebug
         working-directory: android
