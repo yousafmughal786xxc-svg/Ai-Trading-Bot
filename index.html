@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>AI Trading Bot</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05080f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05080f;--card:rgba(20,28,46,.72);--bd:rgba(120,160,255,.14);--tx:#E8EDF7;--mu:#8592AB;--g:#19F56B;--r:#FF3B4E;--y:#FFC247;--c:#35C8FF}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--tx);font:15px/1.45 Inter,system-ui,sans-serif;background:radial-gradient(1100px 500px at 50% -10%,#0f2a4a 0,transparent 60%),radial-gradient(700px 400px at 100% 100%,#0a2e1a 0,transparent 55%),var(--bg);min-height:100vh}
+.app{max-width:820px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 12px calc(86px + env(safe-area-inset-bottom))}
+h1,h2,.bb{font-family:'Bebas Neue',Impact,sans-serif;letter-spacing:1.5px;font-weight:400;margin:0}
+.ot{font-family:Orbitron,monospace}.rj{font-family:Rajdhani,sans-serif;font-weight:600;letter-spacing:.5px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:12px;backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.card h2{font-size:22px;margin-bottom:8px;color:#fff}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}.top img{width:44px;height:44px;border-radius:12px}
+.top .t{line-height:1}.top .t b{font-family:'Bebas Neue';font-size:26px;letter-spacing:2px}.top .t small{display:block;font:600 11px Rajdhani;color:var(--c);letter-spacing:1.5px;margin-top:3px}
+.badge{margin-left:auto;padding:5px 12px;border-radius:20px;font:700 12px Rajdhani;letter-spacing:1px}.on{background:rgba(25,245,107,.12);color:var(--g);border:1px solid rgba(25,245,107,.4)}.off{background:rgba(255,59,78,.12);color:var(--r);border:1px solid rgba(255,59,78,.4)}
+.snd{background:none;border:1px solid var(--bd);color:var(--tx);border-radius:12px;padding:6px 9px;font-size:16px}
+.ctl{display:flex;gap:8px;margin-bottom:12px}.ctl select{flex:1;min-width:0}
+select,input{background:#0b1222;color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:11px;font:600 14px Rajdhani,sans-serif}input{width:100%}
+button.p{background:linear-gradient(135deg,#1a6bff,#35C8FF);color:#fff;border:0;border-radius:12px;padding:9px 14px;font:700 14px Rajdhani;letter-spacing:1px}
+.sig{text-align:center;position:relative;overflow:hidden}.sig:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 0,var(--gl,transparent),transparent 65%);opacity:.35}
+.sig>*{position:relative}.lbl{font:600 12px Rajdhani;letter-spacing:2px;color:var(--mu);text-transform:uppercase}
+.big{font:400 84px/1 'Bebas Neue';letter-spacing:6px;margin:4px 0;text-shadow:0 0 28px currentColor}
+.BUY{color:var(--g)}.SELL{color:var(--r)}.WAIT{color:var(--y)}
+.pill{display:inline-block;padding:3px 14px;border-radius:12px;background:#0b1222;border:1px solid var(--bd);font:700 13px Orbitron}
+.bar{height:6px;background:#0b1222;border-radius:6px;overflow:hidden;margin:12px 0 6px}.bar i{display:block;height:100%;transition:width .6s}
+.mu{color:var(--mu);font-size:12px}.c{text-align:center}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.grid div{background:#0b1222;border:1px solid var(--bd);border-radius:14px;padding:12px}.grid small{display:block;font:600 12px Rajdhani;letter-spacing:1px;color:var(--mu);text-transform:uppercase}.grid b{font:700 18px Orbitron}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 4px;text-align:center;border-bottom:1px solid var(--bd);font:600 14px Rajdhani}th{color:var(--mu)}
+ul{padding-left:18px;margin:6px 0}li{margin:4px 0}
+.alert{background:rgba(255,194,71,.12);border:1px solid rgba(255,194,71,.45);color:var(--y);border-radius:14px;padding:12px;margin-bottom:12px;font:600 15px Rajdhani}.hide{display:none!important}
+.ev{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd);font-size:13px}.ev span:last-child{text-align:right;color:var(--mu);white-space:nowrap}
+#chart{height:calc(100vh - 230px);min-height:380px;border-radius:14px;overflow:hidden}
+.pg{display:none}.pg.on{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:rgba(5,8,15,.92);backdrop-filter:blur(14px);border-top:1px solid var(--bd);z-index:5}
+nav button{background:none;border:0;color:var(--mu);font:400 17px 'Bebas Neue';letter-spacing:1.5px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 12px;border-radius:12px}nav button span{font-size:20px}nav button.on{color:var(--c);text-shadow:0 0 12px var(--c)}
+.foot{text-align:center;color:var(--mu);font:600 12px Rajdhani;letter-spacing:2px;margin:18px 0}.foot b{color:var(--g)}
+#spl{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 50% 30%,#0f2a4a,#05080f 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity .6s}
+#spl img{width:min(62vw,300px);border-radius:28px;box-shadow:0 0 60px rgba(53,200,255,.35)}#spl h1{font-size:44px;margin-top:18px}#spl p{margin:6px 0 20px;color:var(--mu);font:600 13px Rajdhani;letter-spacing:1px;max-width:340px}
+#spl .go{font:400 26px 'Bebas Neue';letter-spacing:4px;padding:12px 46px;border:0;border-radius:40px;color:#04210f;background:linear-gradient(135deg,#19F56B,#7dffb0);box-shadow:0 0 30px rgba(25,245,107,.5)}
+.dis p{margin:8px 0;color:#c4cde0}.dis h2{margin-top:14px}
+</style></head><body>
+<div id="spl"><img src="logo.png" alt="AI Trading Bot"><h1>AI TRADING BOT</h1><p>Real-time signals for Gold and Forex, powered by multi-timeframe analysis and AI.<br>By entering you accept the Risk Disclosure.</p><button class="go" id="go">ENTER</button><div class="foot">MADE BY <b>BILAL ASLAM</b></div></div>
+<div class="app">
+<div class="top"><img src="logo.png" alt=""><div class="t"><b>AI TRADING BOT</b><small>MADE BY BILAL ASLAM</small></div><span class="badge off" id="st">CONNECTING</span><button class="snd" id="snd">🔊</button></div>
+
+<section class="pg on" id="p-signal">
+<div class="ctl"><select id="pair"><option value="OANDA:XAUUSD">XAU/USD · Gold</option><option value="OANDA:EURUSD">EUR/USD</option><option value="OANDA:GBPUSD">GBP/USD</option><option value="OANDA:USDJPY">USD/JPY</option><option value="OANDA:AUDUSD">AUD/USD</option><option value="OANDA:USDCAD">USD/CAD</option><option value="OANDA:USDCHF">USD/CHF</option><option value="OANDA:NZDUSD">NZD/USD</option></select>
+<select id="style"><option value="scalp">Scalp</option><option value="intraday" selected>Intraday</option><option value="swing">Swing</option></select>
+<select id="tf"><option value="1">1M</option><option value="5">5M</option><option value="15" selected>15M</option><option value="60">1H</option><option value="240">4H</option><option value="1D">1D</option></select></div>
+<div class="alert hide" id="nb"></div>
+<div class="card sig" id="sc0"><div class="lbl" id="pn">Connecting to live market…</div><div class="big WAIT" id="sg">···</div><span class="pill" id="gr">—</span><div class="bar"><i id="bf" style="width:0"></i></div><div class="mu" id="sc"></div><div id="fv" class="rj" style="margin-top:10px;font-size:16px"></div></div>
+<div class="card"><h2>TRADE PLAN</h2><div class="grid" id="lv"></div><div class="mu" id="wr" style="margin-top:10px"></div></div>
+<div class="card"><h2>🤖 AI SECOND OPINION <button class="p" id="aib" style="float:right">REFRESH</button></h2><div id="ai" class="mu">The AI reviews every signal automatically.</div></div>
+<div class="card"><h2>LOT SIZE CALCULATOR</h2><div class="ctl"><input id="bal" type="number" placeholder="Balance ($)"><input id="rk" type="number" placeholder="Risk %" step="0.1"></div><b id="lt" class="ot"></b></div>
+<div class="card"><h2>MULTI-TIMEFRAME</h2><table id="tb"></table></div>
+<div class="card"><h2>SIGNAL REASONS</h2><ul id="rs"></ul></div>
+</section>
+
+<section class="pg" id="p-chart"><div class="card"><h2>LIVE CHART</h2><div id="chart"></div></div></section>
+
+<section class="pg" id="p-news"><div class="card"><h2>HIGH-IMPACT NEWS <span class="mu rj">· Pakistan time (PKT)</span></h2><div id="nw" class="mu">Loading…</div></div><div class="card"><h2>SIGNAL HISTORY</h2><div id="hs" class="mu">No signal changes yet.</div></div></section>
+
+<section class="pg" id="p-about"><div class="card c"><img src="logo.png" style="width:150px;border-radius:24px" alt=""><h1 style="font-size:38px;margin-top:10px">AI TRADING BOT</h1><div class="rj" style="color:var(--c);letter-spacing:2px">MADE BY BILAL ASLAM · VERSION 1.0</div></div>
+<div class="card dis"><h2>RISK DISCLOSURE</h2>
+<p><b>Trade at your own risk.</b> Trading forex, gold (XAU/USD) and other leveraged products carries a high level of risk and may not be suitable for everyone. You can lose some or all of your capital.</p>
+<p>AI Trading Bot is a technical-analysis and AI tool for <b>information and education only</b>. Nothing in this app is financial, investment or trading advice, and no signal is a guarantee of profit. Past performance does not predict future results.</p>
+<h2>TERMS OF USE</h2>
+<p>• All signals are generated automatically from third-party market data and an AI model. Data may be delayed, incomplete or inaccurate. Always verify the live price on your own broker platform (for example MT5) before placing any trade.</p>
+<p>• Always use a Stop Loss and never risk money you cannot afford to lose. Position sizes shown are estimates only.</p>
+<p>• Avoid trading around high-impact news. Spreads widen and prices can gap.</p>
+<p>• The developer, Bilal Aslam, is not responsible for any loss or damage resulting from the use of this app. All trading decisions are entirely your own responsibility.</p>
+<p>• This app is not affiliated with, or endorsed by, TradingView, MetaTrader, any broker or any data provider.</p>
+<h2>HOW IT WORKS</h2>
+<p>The engine reads live indicators (RSI, MACD, EMA 20/50/200, Bollinger Bands, ATR, ADX, Stochastic, CCI, Momentum, Awesome Oscillator, Parabolic SAR and pivot levels) across 6 timeframes, detects trending or ranging markets, and scores the setup from -100 to +100. A trade is only proposed when the timeframes agree. An AI then gives an independent second opinion.</p></div>
+<div class="foot">© 2026 · MADE BY <b>BILAL ASLAM</b></div></section>
+<div class="foot" id="ft">AI TRADING BOT · MADE BY <b>BILAL ASLAM</b></div>
+</div>
+<nav><button data-p="signal" class="on"><span>📊</span>SIGNAL</button><button data-p="chart"><span>📈</span>CHART</button><button data-p="news"><span>📰</span>NEWS</button><button data-p="about"><span>🛡️</span>RISK</button></nav>
+<script src="analyze.js"></script><script src="https://s3.tradingview.com/tv.js"></script>
+<script>
+const $=i=>document.getElementById(i),S={ext:true,lastSig:{},news:null,ai:null,aiKey:'',aiAt:0,m:null,rows:null,sound:true,alerted:{}};
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const dg=()=>$('pair').value.endsWith('JPY')?3:$('pair').value.includes('XAU')?2:5,f=x=>x.toFixed(dg());
+/* ---------- sound effects (synthesized, copyright-free) ---------- */
+let AC;function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
+function tone(fr,at,d,ty,v){if(!S.sound)return;const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+at;o.type=ty||'sine';o.frequency.setValueAtTime(fr,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v||.15,t+.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+const SFX={tap:()=>tone(1200,0,.05,'square',.04),start:()=>[392,523,659,784].forEach((x,i)=>tone(x,i*.11,.3,'triangle',.16)),
+buy:()=>{[523,659,784,1047].forEach((x,i)=>tone(x,i*.1,.25,'sine',.2));navigator.vibrate&&navigator.vibrate([120,60,120])},
+sell:()=>{[784,659,523,392].forEach((x,i)=>tone(x,i*.1,.25,'sawtooth',.1));navigator.vibrate&&navigator.vibrate([300])},
+wait:()=>tone(440,0,.18,'sine',.1),ai:()=>{tone(880,0,.08,'sine',.12);tone(1320,.09,.14,'sine',.12)},
+news:()=>{for(let i=0;i<4;i++){tone(900,i*.3,.14,'square',.1);tone(650,i*.3+.15,.14,'square',.1)}navigator.vibrate&&navigator.vibrate([200,100,200,100,200])}};
+const sfx=n=>{try{SFX[n]()}catch(e){}};
+document.addEventListener('click',e=>{if(e.target.closest('button,select'))sfx('tap')});
+/* ---------- data ---------- */
+async function scan(){const sym=$('pair').value;
+ for(const ext of S.ext?[true,false]:[false]){
+  try{const r=await post('https://scanner.tradingview.com/forex/scan',{symbols:{tickers:[sym],query:{types:[]}},columns:FX.columns(ext)});
+   if(!r.ok)throw 0;const j=await r.json();if(!j.data||!j.data[0])throw 0;S.ext=ext;return FX.parse(j.data[0].d,ext)}catch(e){}}
+ throw new Error('No data received from TradingView')}
+let wd=null;function chart(){if(!window.TradingView||!$('p-chart').classList.contains('on'))return;const k=$('pair').value+$('tf').value;if(wd===k)return;wd=k;$('chart').innerHTML='';
+ new TradingView.widget({container_id:'chart',symbol:$('pair').value,interval:$('tf').value,theme:'dark',autosize:true,timezone:'Asia/Karachi',style:'1',locale:'en',studies:['RSI@tv-basicstudies','MACD@tv-basicstudies']})}
+const pkt=d=>d.toLocaleString('en-GB',{timeZone:'Asia/Karachi',weekday:'short',hour:'2-digit',minute:'2-digit'});
+async function loadNews(){try{const r=await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json');if(!r.ok)throw 0;const j=await r.json();
+ S.news=j.filter(e=>e.impact==='High'||(e.country==='USD'&&e.impact==='Medium')).map(e=>({...e,t:new Date(e.date)})).filter(e=>!isNaN(e.t)).sort((a,b)=>a.t-b.t);S.newsErr=0}catch(e){S.newsErr=1}renderNews()}
+function cur(){const s=$('pair').value.replace('OANDA:','');return s.startsWith('XAU')?['USD']:[s.slice(0,3),s.slice(3)]}
+function newsBlock(){if(!S.news)return null;const n=Date.now(),c=cur(),e=S.news.find(e=>e.impact==='High'&&c.includes(e.country)&&n>=e.t-30*6e4&&n<=+e.t+15*6e4);
+ return e?'News: '+e.title+' ('+e.country+') '+pkt(e.t)+' PKT':null}
+function renderNews(){
+ if(!S.news){$('nw').textContent=S.newsErr?'News feed unavailable. Retrying automatically.':'Loading…';return}
+ const n=Date.now(),up=S.news.filter(e=>e.t>n-15*6e4).slice(0,10);
+ $('nw').innerHTML=up.length?up.map(e=>{const m=Math.round((e.t-n)/6e4),cd=m<0?'now':m<60?'in '+m+' min':'in '+Math.floor(m/60)+'h '+m%60+'m';return `<div class="ev"><span>${e.impact==='High'?'🔴':'🟠'} <b>${e.country}</b> ${e.title}</span><span>${pkt(e.t)}<br>${cd}</span></div>`}).join(''):'No more high-impact news this week.';
+ const b=newsBlock(),nx=S.news.find(e=>e.impact==='High'&&cur().includes(e.country)&&e.t>n&&e.t-n<2*36e5);
+ $('nb').className=(b||nx)?'alert':'alert hide';$('nb').textContent=b?'⚠️ NEWS ALERT · '+b+'. Do not open new trades now.':nx?'🕒 '+nx.country+' '+nx.title+' in '+Math.round((nx.t-n)/6e4)+' min ('+pkt(nx.t)+' PKT). Be ready.':'';
+ const id=b||(nx&&nx.title+nx.date);if(id&&!S.alerted[id]){S.alerted[id]=1;sfx('news')}}
+function hist(sig,price){const k=$('pair').value;if(S.lastSig[k]===undefined){S.lastSig[k]=sig;return}if(S.lastSig[k]===sig)return;S.lastSig[k]=sig;
+ const h=store('fxh')||[];h.unshift({t:pkt(new Date()),p:$('pair').selectedOptions[0].text,s:sig,x:f(price)});store('fxh',h.slice(0,15));sfx(sig.toLowerCase());renderHist()}
+function renderHist(){const h=store('fxh')||[];if(h.length)$('hs').innerHTML=h.map(e=>`<div class="ev"><span>${e.p} <b class="${e.s}">${e.s}</b></span><span>${e.x}<br>${e.t}</span></div>`).join('')}
+function verdict(){const m=S.m;if(!m||!m.ok){$('fv').textContent='';return}const a=S.ai;let h='';
+ if(!a)h='<span class="mu">AI opinion unavailable. Following the engine signal only.</span>';
+ else if(m.signal==='WAIT')h=a.verdict==='WAIT'?'✅ AI agrees: stay out of the market':'⚠️ AI sees a possible '+a.verdict+', but the engine says WAIT. Stay out until confirmed.';
+ else h=a.verdict===m.signal?'✅ AI CONFIRMS '+m.signal+' · STRONG SETUP':a.verdict==='WAIT'?'⚠️ AI says WAIT · use a smaller lot size':'⛔ AI DISAGREES ('+a.verdict+') · avoid this trade';
+ $('fv').innerHTML=h}
+async function askAI(force){const m=S.m;if(!m||!m.ok)return;const key=$('pair').value+$('style').value+m.signal;
+ if(!force&&S.aiKey===key&&Date.now()-S.aiAt<18e4)return;S.aiKey=key;S.aiAt=Date.now();$('ai').textContent='AI is analyzing…';
+ try{const r=await post('https://text.pollinations.ai/openai',{model:'openai',messages:[{role:'system',content:'You are a professional forex and gold analyst. Reply only with the requested JSON.'},{role:'user',content:FX.aiPrompt($('pair').value,m,S.rows)}]});
+  const j=await r.json();S.ai=FX.parseAI(j.choices[0].message.content);if(!S.ai)throw 0;
+  $('ai').innerHTML=`<span class="bb ${S.ai.verdict}" style="font-size:36px">${S.ai.verdict}</span> <span class="rj">· RISK ${S.ai.risk}</span><br><span style="color:#c4cde0">${S.ai.reason}</span>`;sfx('ai')}
+ catch(e){S.ai=null;$('ai').textContent='The AI is unavailable right now. The engine signal still applies.'}verdict()}
+function lot(){const m=S.m,b=+$('bal').value,k=+$('rk').value;store('fxb',[b,k]);
+ if(!m||!m.ok||!m.levels){$('lt').textContent=m&&m.ok?'Lot size appears when a BUY/SELL plan is active':'';return}const r=FX.lots(b,k,m.levels.risk,m.levels.entry,$('pair').value);
+ $('lt').textContent=r?'Lot '+r.lots.toFixed(2)+'  ·  risk $'+r.risk.toFixed(2):'Enter balance and risk %'}
+async function tick(){
+ try{const rows=await scan();S.rows=rows;const tf=$('tf').value,m=FX.master(rows,{style:$('style').value,tradeTF:tf,newsBlock:newsBlock()});S.m=m;
+  $('st').className='badge on';$('st').textContent='● LIVE '+new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Karachi'});
+  if(!m.ok){$('sg').textContent='WAIT';$('sg').className='big WAIT';$('sc').textContent='Not enough market data';return}
+  const px=rows[tf].close;$('pn').textContent=$('pair').selectedOptions[0].text+' · '+f(px)+' · '+(m.trending?'TRENDING':'RANGING')+' MARKET';
+  $('sg').textContent=m.signal;$('sg').className='big '+m.signal;$('gr').textContent=m.signal==='WAIT'?'NO TRADE':'GRADE '+m.grade;
+  const col=m.signal=='BUY'?'var(--g)':m.signal=='SELL'?'var(--r)':'var(--y)';$('sc0').style.setProperty('--gl',col);
+  $('bf').style.width=Math.abs(m.score)+'%';$('bf').style.background=col;
+  $('sc').textContent='Score '+m.score+'  ·  Timeframe agreement '+m.conf+'%'+(m.note?'  ·  '+m.note:'');
+  const c=(k,v,cl)=>`<div><small>${k}</small><b class="${cl||''}">${v}</b></div>`,L=m.levels,sb=m.signal==='BUY';
+  $('lv').innerHTML=L?c(sb?'Buy at':'Sell at',f(L.entry))+c('Stop Loss',f(L.sl),'SELL')+c('Close at TP1',f(L.tp1),'BUY')+c('Close at TP2',f(L.tp2),'BUY')+(L.support?c('Support',f(L.support)):'')+(L.resistance?c('Resistance',f(L.resistance)):''):c('Status','WAIT')+c('Price',f(px));
+  $('wr').textContent=L&&L.warn?'⚠️ '+(sb?'Resistance ':'Support ')+f(L.warn)+' is very close and may stop price before TP1.':L?'At TP1 close half the position and move your stop to entry. Close the rest at TP2.':(m.note||'No clear setup right now. Patience is a position.');
+  $('tb').innerHTML='<tr><th>TF</th><th>SCORE</th><th>BIAS</th></tr>'+m.per.map(p=>{if(!p.r||!p.wt)return `<tr><td>${p.name}</td><td colspan=2 class="mu">${p.r?'not used in this style':'—'}</td></tr>`;const b=p.r.score>=30?'BUY':p.r.score<=-30?'SELL':'WAIT';return `<tr><td>${p.name}</td><td>${p.r.score}</td><td class="${b}">${b}</td></tr>`}).join('');
+  $('rs').innerHTML=m.why.map(x=>'<li>'+x+'</li>').join('');hist(m.signal,px);lot();verdict();renderNews();askAI(false);
+ }catch(e){$('st').className='badge off';$('st').textContent='DISCONNECTED';$('sg').textContent='WAIT';$('sg').className='big WAIT';$('gr').textContent='NO DATA';$('sc').textContent='Live data unavailable: '+e.message;$('lv').innerHTML='';S.m=null}}
+/* ---------- ui ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.pg').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('p-'+b.dataset.p).classList.add('on');$('ft').style.display=b.dataset.p==='about'?'none':'';window.scrollTo(0,0);chart()});
+S.sound=store('fxs')!==false;$('snd').textContent=S.sound?'🔊':'🔇';$('snd').onclick=()=>{S.sound=!S.sound;store('fxs',S.sound);$('snd').textContent=S.sound?'🔊':'🔇';if(S.sound)sfx('tap')};
+const sv=store('fxb');if(sv){$('bal').value=sv[0]||'';$('rk').value=sv[1]||''}
+$('bal').oninput=$('rk').oninput=lot;$('aib').onclick=()=>askAI(true);renderHist();
+$('style').onchange=()=>{$('tf').value=FX.STYLES[$('style').value].tf;S.ai=null;chart();tick()};
+$('pair').onchange=$('tf').onchange=()=>{S.ai=null;chart();tick()};
+$('go').onclick=()=>{ac();sfx('start');const s=$('spl');s.style.opacity=0;setTimeout(()=>s.remove(),600)};
+window.addEventListener('load',()=>{loadNews().then(tick);setInterval(tick,15000);setInterval(loadNews,6e5)});
+</script></body></html>
